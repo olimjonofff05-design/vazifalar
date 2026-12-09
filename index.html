@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vazifalar</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="ws">
+      <div class="ws-icon">📋</div>
+      <div class="ws-name">Mening vazifalarim</div>
+    </div>
+    <button class="side-btn" id="sideSearch"><span>🔍</span> Qidirish <kbd>/</kbd></button>
+    <button class="side-btn" id="sideNew"><span>＋</span> Yangi ticket <kbd>N</kbd></button>
+
+    <div class="side-label">Ko'rinish</div>
+    <button class="side-btn view-btn active" data-view="board"><span>▦</span> Doska</button>
+    <button class="side-btn view-btn" data-view="list"><span>☰</span> Ro'yxat</button>
+
+    <div class="side-label">Holat</div>
+    <button class="side-btn status-filter" data-status="all"><span class="dot" style="background:#9b9a97"></span> Hammasi <em id="cAll">0</em></button>
+    <button class="side-btn status-filter" data-status="new"><span class="dot dot-new"></span> Yangi <em id="cNew">0</em></button>
+    <button class="side-btn status-filter" data-status="progress"><span class="dot dot-progress"></span> Qilinyapti <em id="cProgress">0</em></button>
+    <button class="side-btn status-filter" data-status="done"><span class="dot dot-done"></span> Bajarildi <em id="cDone">0</em></button>
+
+    <div class="side-bottom">
+      <button class="side-btn" id="exportBtn"><span>⤓</span> Zaxira olish</button>
+      <button class="side-btn" id="importBtn"><span>⤒</span> Zaxiradan tiklash</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+      <button class="side-btn" id="themeBtn"><span>◐</span> Tungi rejim</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" title="Menyu">☰</button>
+      <div class="crumbs">Mening vazifalarim <span>/</span> <b id="crumbView">Doska</b></div>
+    </header>
+
+    <section class="page">
+      <div class="page-icon">📋</div>
+      <h1 class="page-title">Vazifalar</h1>
+      <p class="page-sub" id="greeting"></p>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-num" id="sTotal">0</div><div class="stat-lbl">Jami</div></div>
+        <div class="stat"><div class="stat-num" id="sProgress">0</div><div class="stat-lbl">Ishda</div></div>
+        <div class="stat"><div class="stat-num warn" id="sOverdue">0</div><div class="stat-lbl">Muddati o'tgan</div></div>
+        <div class="stat stat-wide">
+          <div class="stat-lbl">Bajarilgan: <b id="sPct">0%</b></div>
+          <div class="bar"><div class="bar-fill" id="sBar"></div></div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <span>🔍</span>
+          <input id="search" type="text" placeholder="Ticket qidirish...">
+        </div>
+        <select id="prioFilter" class="select">
+          <option value="all">Barcha muhimlik</option>
+          <option value="high">🔴 Yuqori</option>
+          <option value="medium">🟡 O'rta</option>
+          <option value="low">🟢 Past</option>
+        </select>
+        <select id="sortBy" class="select">
+          <option value="created">Yangilari birinchi</option>
+          <option value="due">Muddat bo'yicha</option>
+          <option value="priority">Muhimlik bo'yicha</option>
+        </select>
+        <button class="btn-primary" id="newBtn">＋ Yangi</button>
+      </div>
+
+      <div id="boardView" class="board"></div>
+      <div id="listView" class="list" hidden></div>
+    </section>
+  </main>
+</div>
+
+<!-- Ticket oynasi (Notion'dagi "peek" kabi) -->
+<div class="overlay" id="overlay" hidden>
+  <div class="peek" id="peek" role="dialog" aria-modal="true">
+    <div class="peek-top">
+      <span class="peek-id" id="pId"></span>
+      <div class="peek-actions">
+        <button class="icon-btn" id="pDelete" title="O'chirish">🗑</button>
+        <button class="icon-btn" id="pClose" title="Yopish (Esc)">✕</button>
+      </div>
+    </div>
+    <input class="peek-title" id="pTitle" placeholder="Nomsiz ticket">
+
+    <div class="props">
+      <div class="prop"><div class="prop-k">◉ Holat</div>
+        <div class="prop-v"><div class="seg" id="pStatus">
+          <button data-v="new">Yangi</button>
+          <button data-v="progress">Qilinyapti</button>
+          <button data-v="done">Bajarildi</button>
+        </div></div>
+      </div>
+      <div class="prop"><div class="prop-k">⚑ Muhimlik</div>
+        <div class="prop-v"><div class="seg" id="pPrio">
+          <button data-v="low">🟢 Past</button>
+          <button data-v="medium">🟡 O'rta</button>
+          <button data-v="high">🔴 Yuqori</button>
+        </div></div>
+      </div>
+      <div class="prop"><div class="prop-k">📅 Muddat</div>
+        <div class="prop-v"><input type="date" id="pDue" class="inp"></div>
+      </div>
+      <div class="prop"><div class="prop-k"># Teglar</div>
+        <div class="prop-v"><input type="text" id="pTags" class="inp" placeholder="ish, uy, o'qish (vergul bilan)"></div>
+      </div>
+      <div class="prop"><div class="prop-k">🕒 Yaratilgan</div>
+        <div class="prop-v muted" id="pCreated"></div>
+      </div>
+    </div>
+
+    <div class="sect">Tavsif</div>
+    <textarea id="pDesc" class="desc" placeholder="Bu vazifa nima haqida? Batafsil yozib qo'ying..."></textarea>
+
+    <div class="sect">Zametkalar <span class="muted" id="pNoteCount"></span></div>
+    <div class="note-add">
+      <textarea id="pNote" placeholder="Zametka yozing... (Ctrl+Enter — saqlash)"></textarea>
+      <button class="btn-primary" id="pNoteBtn">Qo'shish</button>
+    </div>
+    <div id="pNotes" class="notes"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
